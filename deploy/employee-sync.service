@@ -1,0 +1,18 @@
+# systemd unit: bring the stack up at every boot, even after `docker compose down`.
+# Installed by deploy/install-service.sh (WorkingDirectory is filled in there).
+[Unit]
+Description=Employee Sync APP02 (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=__APP_DIR__
+ExecStart=/usr/bin/docker compose up -d --remove-orphans
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

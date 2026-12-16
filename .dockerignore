@@ -1,0 +1,6 @@
+.env
+.git
+docs
+*.md
+.impeccable
+deploy

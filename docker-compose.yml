@@ -1,0 +1,18 @@
+services:
+  employee-sync:
+    build: .
+    image: employee-sync-app02:latest
+    container_name: employee-sync-app02
+    restart: always              # start again after reboot / crash
+    stop_grace_period: 60s       # let a running sync finish on shutdown
+    env_file: .env
+    environment:
+      TZ: Asia/Bangkok
+      HTTP_PORT: "8080"          # port inside the container; change HOST_PORT instead
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"></head>
+<body style="margin:0;padding:0;background:#f2f4f7;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#101828;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;padding:24px 0;">
+<tr><td align="center">
+<table role="presentation" width="680" cellpadding="0" cellspacing="0" style="max-width:680px;background:#ffffff;border:1px solid #e4e7ec;">
+
+  <tr><td style="background:{{.Color}};padding:20px 28px;color:#ffffff;">
+    <div style="font-size:13px;opacity:.9;">Employee Sync · DB_USER_MIRROR → DB_ITDATA (APP02){{if .R.DryRun}} · DRY RUN (ไม่มีการเขียนข้อมูล){{end}}</div>
+    <div style="font-size:22px;font-weight:600;margin-top:4px;">{{.Status}}</div>
+  </td></tr>
+
+  {{if .R.Err}}
+  <tr><td style="padding:20px 28px 0;">
+    <div style="background:#fef3f2;border-left:4px solid #b42318;padding:12px 14px;font-size:14px;">
+      <b>ข้อผิดพลาด:</b> {{.R.Err}}
+    </div>
+  </td></tr>
+  {{end}}
+
+  <tr><td style="padding:20px 28px 4px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="text-align:center;">
+      <tr>
+        <td style="padding:10px;border:1px solid #e4e7ec;"><div style="font-size:24px;font-weight:600;color:#067647;">{{.R.Inserted}}</div><div style="font-size:12px;color:#475467;">เพิ่มใหม่</div></td>
+        <td style="padding:10px;border:1px solid #e4e7ec;"><div style="font-size:24px;font-weight:600;color:#175cd3;">{{.R.Updated}}</div><div style="font-size:12px;color:#475467;">แก้ไข</div></td>
+        <td style="padding:10px;border:1px solid #e4e7ec;"><div style="font-size:24px;font-weight:600;color:#475467;">{{.R.Unchanged}}</div><div style="font-size:12px;color:#475467;">ไม่เปลี่ยนแปลง</div></td>
+        <td style="padding:10px;border:1px solid #e4e7ec;"><div style="font-size:24px;font-weight:600;color:#b42318;">{{.R.FailedCount}}</div><div style="font-size:12px;color:#475467;">ผิดพลาด</div></td>
+        <td style="padding:10px;border:1px solid #e4e7ec;"><div style="font-size:24px;font-weight:600;color:#b54708;">{{.R.SkippedCount}}</div><div style="font-size:12px;color:#475467;">ข้าม</div></td>
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:12px 28px;font-size:13px;color:#475467;">
+    <table role="presentation" cellpadding="3" cellspacing="0" style="font-size:13px;color:#475467;">
+      <tr><td>เริ่ม</td><td>{{fmtTime .Start}}</td></tr>
+      <tr><td>เสร็จ</td><td>{{fmtTime .End}} ({{.R.Duration}})</td></tr>
+      <tr><td>ต้นทาง (SQL 2022)</td><td>{{.R.SourceCount}} แถว</td></tr>
+      <tr><td>ปลายทาง (SQL 2005) ก่อนซิงก์</td><td>{{.R.TargetCount}} แถว{{if .R.TargetDuplicates}} (EmpCode ซ้ำ {{.R.TargetDuplicates}} แถว){{end}}</td></tr>
+      <tr><td>เรียกโดย</td><td>{{.R.Trigger}} @ {{.Host}}</td></tr>
+    </table>
+  </td></tr>
+
+  {{if .R.Failed}}
+  <tr><td style="padding:8px 28px;">
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;color:#b42318;">รายการที่ผิดพลาด</div>
+    <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+      <tr style="background:#f9fafb;"><th align="left" style="border:1px solid #e4e7ec;">EmpCode</th><th align="left" style="border:1px solid #e4e7ec;">ชื่อ</th><th align="left" style="border:1px solid #e4e7ec;">สาเหตุ</th></tr>
+      {{range .R.Failed}}<tr><td style="border:1px solid #e4e7ec;">{{.Key}}</td><td style="border:1px solid #e4e7ec;">{{.Name}}</td><td style="border:1px solid #e4e7ec;">{{.Reason}}</td></tr>{{end}}
+    </table>
+  </td></tr>
+  {{end}}
+
+  {{if .R.Changes}}
+  <tr><td style="padding:8px 28px;">
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;">รายการที่เปลี่ยนแปลง</div>
+    <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+      <tr style="background:#f9fafb;"><th align="left" style="border:1px solid #e4e7ec;">EmpCode</th><th align="left" style="border:1px solid #e4e7ec;">ชื่อ</th><th align="left" style="border:1px solid #e4e7ec;">การทำงาน</th><th align="left" style="border:1px solid #e4e7ec;">คอลัมน์ที่เปลี่ยน</th></tr>
+      {{range .R.Changes}}<tr><td style="border:1px solid #e4e7ec;">{{.Key}}</td><td style="border:1px solid #e4e7ec;">{{.Name}}</td><td style="border:1px solid #e4e7ec;">{{if eq .Action "insert"}}เพิ่มใหม่{{else}}แก้ไข{{end}}</td><td style="border:1px solid #e4e7ec;color:#475467;">{{join .Columns ", "}}</td></tr>{{end}}
+    </table>
+  </td></tr>
+  {{end}}
+
+  {{if .R.Skipped}}
+  <tr><td style="padding:8px 28px;">
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;color:#b54708;">รายการที่ข้าม</div>
+    <table width="100%" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-size:13px;">
+      <tr style="background:#f9fafb;"><th align="left" style="border:1px solid #e4e7ec;">EmpCode</th><th align="left" style="border:1px solid #e4e7ec;">ชื่อ</th><th align="left" style="border:1px solid #e4e7ec;">สาเหตุ</th></tr>
+      {{range .R.Skipped}}<tr><td style="border:1px solid #e4e7ec;">{{.Key}}</td><td style="border:1px solid #e4e7ec;">{{.Name}}</td><td style="border:1px solid #e4e7ec;">{{.Reason}}</td></tr>{{end}}
+    </table>
+  </td></tr>
+  {{end}}
+
+  {{if .R.Truncated}}
+  <tr><td style="padding:4px 28px;font-size:12px;color:#b54708;">* รายการยาวเกินไป แสดงเพียงบางส่วน ดูทั้งหมดได้ที่ GET /api/sync/last</td></tr>
+  {{end}}
+
+  {{if .R.IgnoredColumns}}
+  <tr><td style="padding:12px 28px;font-size:12px;color:#667085;">
+    ซิงก์ {{len .R.Columns}} คอลัมน์ · คอลัมน์ที่ไม่ได้ซิงก์: {{join .R.IgnoredColumns ", "}}
+  </td></tr>
+  {{end}}
+
+  {{if .R.MailErr}}<tr><td style="padding:4px 28px;font-size:12px;color:#b42318;">{{.R.MailErr}}</td></tr>{{end}}
+
+  <tr><td style="padding:16px 28px;border-top:1px solid #e4e7ec;font-size:12px;color:#667085;">
+    อีเมลนี้ส่งอัตโนมัติจากระบบ Employee Sync · IT Dev · รายงานไม่แสดงค่าข้อมูล (เช่น รหัสผ่าน) มีเพียงชื่อคอลัมน์ที่เปลี่ยน
+  </td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>
